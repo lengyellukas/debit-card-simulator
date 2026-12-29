@@ -12,13 +12,15 @@ import java.util.Map;
  * <p>The amount, date and counter are read from the signed bytes and nowhere else. If they were
  * also sent separately, someone could change the separate copy without breaking the cryptogram.
  *
+ * @param reference  chosen by the terminal, so that both sides can talk about this request later
  * @param signedData exactly the bytes that the card signed (SOURCES.md, rule C5)
  */
 public record AuthorizationRequest(
-        String pan, String panSequenceNumber, byte[] cryptogram, byte[] signedData) {
+        String reference, String pan, String panSequenceNumber, byte[] cryptogram, byte[] signedData) {
 
-    public static AuthorizationRequest from(Map<Integer, byte[]> fields) {
+    public static AuthorizationRequest from(String reference, Map<Integer, byte[]> fields) {
         return new AuthorizationRequest(
+                reference,
                 Hex.encode(fields.get(Tag.PAN)).replace("F", ""),
                 Hex.encode(fields.get(Tag.PAN_SEQUENCE_NUMBER)),
                 fields.get(Tag.APPLICATION_CRYPTOGRAM),

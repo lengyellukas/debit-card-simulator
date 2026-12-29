@@ -45,6 +45,15 @@ The published examples:
 | A1 | Response codes 00, 14, 51, 54, 62, 63 and 88 | [Mastercard: network response codes](https://developer.mastercard.com/mastercard-send/documentation/implementation/network-response-codes/) | Read | `ResponseCode` |
 | A2 | Declining a repeated transaction counter | [Pismo: application transaction counter](https://developers.pismo.io/pismo-docs/docs/application-transaction-counter-atc) | Read | `Issuer`, exercise 1 |
 
+## Blocked funds and reversals
+
+| Rule | What it covers | Source | How it was checked | Code |
+|---|---|---|---|---|
+| H1 | An approval holds the amount, and a later capture takes the money | [Stripe: issuing transactions](https://docs.stripe.com/issuing/purchases/transactions) | Read | `Issuer` |
+| H2 | Code Z3, unable to go online | [Rapyd: terminal response codes](https://docs.rapyd.net/en/terminal-response-codes.html) | Read | `Terminal` |
+| H3 | A reversal releases the held amount | [Visa: authorization and reversal best practices](https://usa.visa.com/content/dam/VCOM/regional/na/us/support-legal/documents/authorization-and-reversal-processing-best-practices-for-merchants.pdf) | Read, on another Visa site | `Issuer` |
+| H4 | The terminal reverses when it cannot reach the bank, and can send a stored reversal before the next payment | [Viva: system reversal](https://developer.viva.com/apis-for-point-of-sale/card-terminal-apps/system-reversal) | Read | `Terminal` |
+
 ## Simplifications
 
 These are choices made for this simulator, not rules from a specification.
@@ -55,5 +64,8 @@ These are choices made for this simulator, not rules from a specification.
 - The second cryptogram signs the first one's data plus the response code. Real card brands define this themselves.
 - A counter must be higher than the last one seen. Pismo describes a more forgiving window for real banks, because payments can arrive out of order.
 - The mapping from each problem to a response code, and the order of the checks, are this project's choice. Mastercard's list notes that Visa does not use code 88.
+- A reversal without a matching request is rejected but remembered, and a late request is then declined with code 05. This is the project's choice, and no source was found for it.
+- Reversals are for the full amount and are not signed. Blocked amounts never expire.
+- One terminal is assumed, so its reference is enough to find a request. Real systems combine several fields.
 - The issuer key is in the source code. Real banks keep it in dedicated security hardware.
 - Two-key Triple DES is used because the published examples use it.
