@@ -9,7 +9,9 @@ It uses no real card data and connects to no payment network. It is not certifie
 1. The shop's terminal asks the card what it supports and reads its data.
 2. The card signs the payment details with a one-time key. The result is called a cryptogram.
 3. The bank recreates the key, checks the cryptogram and decides.
-4. The bank signs its answer, and the card checks that signature before it confirms.
+4. An approval blocks the amount on the account. The money does not move yet.
+5. The bank signs its answer, and the card checks that signature before it confirms.
+6. If the answer is lost, the terminal sends a reversal and the bank releases the amount.
 
 The bank's decision rules are [exercise 1](docs/exercise-1.md) and are not written yet.
 
@@ -20,6 +22,8 @@ You need Java 21 or newer and Maven.
 ```
 mvn test                    # tests for the finished parts
 mvn compile exec:java       # the demo, with every message between terminal and card
+mvn compile exec:java -Dexec.mainClass=io.github.lengyellukas.cardsim.LostAnswerDemo
+                            # what happens when the bank's answer is lost
 mvn test -Pexercise-1       # tests for exercise 1, which fail until it is written
 ```
 
@@ -40,8 +44,12 @@ mvn test -Pexercise-1       # tests for exercise 1, which fail until it is writt
 
 ## Plan
 
-1. Chip card payment (this step)
-2. Bank messages in the ISO 8583 format
+1. Chip card payment (done, except exercise 1)
+2. The bank side:
+   - blocked funds and reversals (done)
+   - submission: the shop sends its approved payments in one file, processed later
+   - the checks an acquirer, the shop's bank, makes on that file
+   - bank messages in the ISO 8583 format
 3. Tokenization
 4. Online payment with customer authentication under PSD2, with notes on PSD3
 

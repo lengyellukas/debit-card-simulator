@@ -13,7 +13,7 @@ import java.time.YearMonth;
  * @param expiry           the last month in which the card is valid
  * @param transactionDate  the date of this payment
  * @param amountInCents    the amount to pay
- * @param balanceInCents   the money available on the account
+ * @param balanceInCents   the money still available, without amounts that are already blocked
  */
 public record AuthorizationContext(
         boolean cryptogramValid, int atc, int lastAtc, boolean cardBlocked,

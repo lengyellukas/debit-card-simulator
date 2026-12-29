@@ -17,15 +17,15 @@ public final class Demo {
         SimulatedCard card = new SimulatedCard(TestData.PAN, TestData.PAN_SEQUENCE_NUMBER, TestData.EXPIRY,
                 EmvCrypto.deriveCardKey(
                         TestData.issuerMasterKey(), TestData.PAN, TestData.PAN_SEQUENCE_NUMBER));
-        Terminal terminal = new Terminal(issuer::authorize, System.out::println);
+        Terminal terminal = new Terminal(issuer, System.out::println);
 
         try {
             for (long amount : new long[] {25_00, 100_00}) {
                 System.out.printf("%n=== Paying %d.%02d EUR ===%n", amount / 100, amount % 100);
                 Terminal.Result result = terminal.pay(card, amount, LocalDate.of(2027, 1, 4));
-                long balance = issuer.balance(TestData.PAN);
-                System.out.printf("RESULT    %s, balance %d.%02d EUR%n",
-                        result.approved() ? "approved" : "declined", balance / 100, balance % 100);
+                long available = issuer.available(TestData.PAN);
+                System.out.printf("RESULT    %s, %d.%02d EUR still available%n",
+                        result.approved() ? "approved" : "declined", available / 100, available % 100);
             }
         } catch (UnsupportedOperationException e) {
             System.out.println("\nThe card has signed the payment, and the bank now has to decide.");
